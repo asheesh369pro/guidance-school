@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalyug Guidance – Village Students Future Skill Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+Devanagari:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B00;
+    --deep: #0A0A0F;
+    --gold: #FFD200;
+    --cream: #FFF8ED;
+    --rust: #C94B00;
+    --green: #00C896;
+    --red: #FF4560;
+    --card: #12121C;
+    --border: rgba(255,107,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* =========================================
+     PAGE VISIBILITY
+  ========================================= */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* =========================================
+     SHARED COMPONENTS
+  ========================================= */
+  .btn-primary {
+    background: var(--saffron);
+    color: white;
+    padding: 15px 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 24px rgba(255,107,0,0.35);
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(255,107,0,0.5); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    padding: 15px 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    border: 2px solid rgba(255,248,237,0.25);
+    cursor: pointer;
+    border-radius: 8px;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--saffron); color: var(--saffron); }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+
+  .fade-in { animation: fadeIn 0.5s ease both; }
+
+  .reveal { opacity:0; transform:translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity:1; transform:none; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; top: 80px; left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--green); color: #0A0A0F;
+    padding: 12px 24px; border-radius: 8px;
+    font-weight: 700; font-size: 0.9rem;
+    opacity: 0; transition: all 0.3s;
+    z-index: 9999; pointer-events: none;
+  }
+  .toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+
+  /* =========================================
+     LANDING PAGE
+  ========================================= */
+
+  /* NAVBAR */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 500;
+  }
+  .nav-brand { font-family: 'Bebas Neue'; font-size: 1.6rem; color: var(--saffron); letter-spacing: 2px; }
+  .nav-btn { cursor: pointer; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: var(--deep);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 100px 20px 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,107,0,0.22) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,107,0,0.03) 40px, rgba(255,107,0,0.03) 41px);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--saffron); color: white;
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 20px; border-radius: 2px;
+    margin-bottom: 24px;
+    animation: fadeDown 0.8s ease both;
+    position: relative; z-index: 1;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue';
+    font-size: clamp(4rem, 12vw, 9rem);
+    line-height: 0.9; letter-spacing: 2px;
+    color: var(--cream);
+    animation: fadeDown 0.8s 0.1s ease both;
+    position: relative; z-index: 1;
+  }
+  .hero-title span { color: var(--saffron); display: block; }
+
+  .hero-subtitle {
+    font-size: clamp(0.95rem, 3vw, 1.2rem);
+    color: rgba(255,248,237,0.55);
+    margin-top: 20px; max-width: 540px; line-height: 1.7;
+    animation: fadeDown 0.8s 0.2s ease both;
+    position: relative; z-index: 1;
+  }
+
+  .price-hero {
+    margin-top: 28px;
+    animation: fadeDown 0.8s 0.3s ease both;
+    position: relative; z-index: 1;
+  }
+  .price-hero .old { font-size: 1rem; color: rgba(255,248,237,0.35); text-decoration: line-through; }
+  .price-hero .new { font-family: 'Bebas Neue'; font-size: 3rem; color: var(--gold); line-height: 1; }
+  .price-hero .lbl { font-size: 0.72rem; color: rgba(255,248,237,0.4); letter-spacing: 2px; text-transform: uppercase; }
+
+  .hero-cta {
+    margin-top: 32px; display: flex; gap: 14px;
+    flex-wrap: wrap; justify-content: center;
+    animation: fadeDown 0.8s 0.4s ease both;
+    position: relative; z-index: 1;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--saffron);
+    padding: 18px 20px;
+    display: flex; justify-content: center;
+    gap: 40px; flex-wrap: wrap;
+  }
+  .sbar { text-align: center; }
+  .sbar-num { font-family: 'Bebas Neue'; font-size: 2.2rem; color: white; line-height: 1; }
+  .sbar-lbl { font-size: 0.7rem; color: rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 1.5px; }
+
+  /* SECTIONS */
+  section { padding: 72px 20px; }
+  .container { max-width: 1060px; margin: 0 auto; }
+  .sec-tag { font-size: 0.68rem; letter-spacing: 4px; text-transform: uppercase; color: var(--saffron); margin-bottom: 10px; }
+  .sec-title { font-family: 'Bebas Neue'; font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1; margin-bottom: 16px; }
+
+  /* FOR WHOM */
+  .for-whom { background: #0F0F1A; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 36px; }
+  .card {
+    background: rgba(255,107,0,0.05);
+    border: 1px solid rgba(255,107,0,0.12);
+    padding: 26px; border-radius: 10px;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .card:hover { transform: translateY(-5px); border-color: var(--saffron); }
+  .card-icon { font-size: 1.8rem; margin-bottom: 12px; }
+  .card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 7px; }
+  .card p { font-size: 0.82rem; color: rgba(255,248,237,0.48); line-height: 1.6; }
+
+  /* MODULES */
+  .modules-section { background: var(--deep); }
+  .modules-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-top: 36px; }
+  .mod-item {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255,210,0,0.04);
+    border: 1px solid rgba(255,210,0,0.08);
+    padding: 16px 20px; border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .mod-item:hover { background: rgba(255,210,0,0.09); }
+  .mod-num { font-family: 'Bebas Neue'; font-size: 1.6rem; color: var(--gold); min-width: 36px; line-height: 1; }
+  .mod-txt { font-size: 0.87rem; color: var(--cream); font-weight: 500; }
+
+  /* WHY */
+  .why-section { background: #0F0F1A; }
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; margin-top: 36px; }
+  .why-item { border-left: 3px solid var(--saffron); padding-left: 18px; }
+  .why-item h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; color: var(--gold); }
+  .why-item p { font-size: 0.82rem; color: rgba(255,248,237,0.48); line-height: 1.6; }
+
+  /* FEATURES */
+  .features-section { background: var(--deep); }
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: 36px; }
+  .feat-box { text-align: center; padding: 26px 16px; background: rgba(255,248,237,0.02); border-radius: 10px; border: 1px solid rgba(255,248,237,0.05); }
+  .feat-box .icon { font-size: 2.2rem; margin-bottom: 10px; }
+  .feat-box h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 5px; }
+  .feat-box p { font-size: 0.75rem; color: rgba(255,248,237,0.38); }
+
+  /* PRICING */
+  .pricing-section {
+    background: linear-gradient(135deg, #FF6B00, #C94B00);
+    text-align: center; padding: 80px 20px;
+  }
+  .pricing-section .sec-tag { color: rgba(255,255,255,0.6); }
+  .pricing-section .sec-title { color: white; }
+  .price-box {
+    display: inline-block;
+    background: rgba(0,0,0,0.22);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 18px; padding: 36px 56px; margin-top: 28px;
+  }
+  .price-box .old-p { font-size: 1.1rem; color: rgba(255,255,255,0.45); text-decoration: line-through; }
+  .price-box .new-p { font-family: 'Bebas Neue'; font-size: 5rem; color: var(--gold); line-height: 1; }
+  .price-box .note { font-size: 0.82rem; color: rgba(255,255,255,0.65); margin-top: 6px; }
+  .disc-note { margin-top: 16px; font-size: 0.85rem; color: rgba(255,255,255,0.7); }
+
+  /* CERT SECTION */
+  .cert-section { background: var(--deep); text-align: center; padding: 80px 20px; border-top: 1px solid rgba(255,107,0,0.15); }
+  .cert-section p { color: rgba(255,248,237,0.45); font-size: 1rem; margin: 16px auto 36px; max-width: 500px; line-height: 1.7; }
+
+  /* FOOTER */
+  footer {
+    background: #050508; text-align: center;
+    padding: 28px 20px; font-size: 0.78rem;
+    color: rgba(255,248,237,0.25);
+    border-top: 1px solid rgba(255,107,0,0.08);
+  }
+
+  /* =========================================
+     LOGIN PAGE
+  ========================================= */
+  #login-page {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: var(--deep);
+    position: relative; overflow: hidden;
+  }
+  #login-page::before {
+    content: '';
+    position: absolute; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,107,0,0.18) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+  }
+
+  .login-back {
+    position: absolute; top: 20px; left: 20px;
+    background: transparent; border: 1px solid var(--border);
+    color: rgba(255,248,237,0.5); padding: 8px 16px;
+    border-radius: 6px; font-size: 0.8rem; cursor: pointer;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    z-index: 2;
+    transition: all 0.2s;
+  }
+  .login-back:hover { color: var(--cream); border-color: var(--saffron); }
+
+  .login-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 38px 32px;
+    width: 100%; max-width: 400px;
+    position: relative; z-index: 1;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .login-logo { text-align: center; margin-bottom: 28px; }
+  .login-logo .brand { font-family: 'Bebas Neue'; font-size: 2.5rem; color: var(--saffron); line-height: 1; letter-spacing: 2px; }
+  .login-logo .sub { font-size: 0.7rem; color: rgba(255,248,237,0.35); letter-spacing: 3px; text-transform: uppercase; margin-top: 3px; }
+
+  .login-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 5px; }
+  .login-sub { font-size: 0.82rem; color: rgba(255,248,237,0.4); margin-bottom: 26px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 0.72rem; color: rgba(255,248,237,0.45); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; display: block; }
+
+  .phone-wrap { display: flex; gap: 8px; }
+  .cc { background: rgba(255,107,0,0.08); border: 1px solid var(--border); color: var(--cream); padding: 13px; border-radius: 8px; font-size: 0.95rem; font-family: 'DM Mono', monospace; min-width: 56px; text-align: center; }
+
+  input[type="tel"], input[type="text"] {
+    width: 100%; background: rgba(255,248,237,0.03);
+    border: 1px solid rgba(255,248,237,0.08);
+    color: var(--cream); padding: 13px 14px;
+    border-radius: 8px; font-size: 0.98rem;
+    font-family: 'DM Mono', monospace;
+    transition: border-color 0.2s; outline: none; letter-spacing: 1px;
+  }
+  input:focus { border-color: var(--saffron); background: rgba(255,107,0,0.04); }
+
+  .otp-inputs { display: flex; gap: 8px; justify-content: center; }
+  .otp-inputs input { width: 48px; height: 52px; text-align: center; font-size: 1.3rem; font-weight: 700; border-radius: 8px; padding: 0; letter-spacing: 0; }
+
+  .btn-full {
+    width: 100%; background: var(--saffron); color: white;
+    border: none; padding: 14px; border-radius: 8px;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 4px 20px rgba(255,107,0,0.3); margin-top: 6px;
+  }
+  .btn-full:hover { opacity: 0.9; transform: translateY(-2px); }
+
+  .btn-link { background: transparent; border: 1px solid var(--border); color: rgba(255,248,237,0.5); width: 100%; padding: 11px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-family: 'Noto Sans Devanagari', sans-serif; margin-top: 8px; transition: all 0.2s; }
+  .btn-link:hover { border-color: var(--saffron); color: var(--saffron); }
+
+  .otp-hint { text-align: center; font-size: 0.75rem; color: rgba(255,248,237,0.3); margin-top: 14px; }
+  .otp-hint span { color: var(--saffron); cursor: pointer; }
+
+  .hidden { display: none !important; }
+
+  /* =========================================
+     DASHBOARD PAGE
+  ========================================= */
+  #dashboard-page .topnav {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 0 18px; height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  #dashboard-page .topnav .brand { font-family: 'Bebas Neue'; font-size: 1.5rem; color: var(--saffron); letter-spacing: 2px; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 34px; height: 34px; background: linear-gradient(135deg, var(--saffron), var(--gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: white; }
+  .logout-btn { background: transparent; border: 1px solid rgba(255,248,237,0.08); color: rgba(255,248,237,0.35); padding: 5px 12px; border-radius: 5px; font-size: 0.72rem; cursor: pointer; font-family: 'Noto Sans Devanagari', sans-serif; transition: all 0.2s; }
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .dash-main { max-width: 880px; margin: 0 auto; padding: 22px 14px 80px; }
+
+  .welcome-banner {
+    background: linear-gradient(135deg, rgba(255,107,0,0.13), rgba(255,210,0,0.06));
+    border: 1px solid rgba(255,107,0,0.18);
+    border-radius: 14px; padding: 22px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 14px;
+  }
+  .wb-text h2 { font-size: 1.2rem; font-weight: 700; }
+  .wb-text p { font-size: 0.8rem; color: rgba(255,248,237,0.45); margin-top: 3px; }
+  .wb-badge { background: var(--saffron); color: white; padding: 7px 16px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .s-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; transition: transform 0.2s; }
+  .s-card:hover { transform: translateY(-3px); }
+  .s-card .icon { font-size: 1.6rem; margin-bottom: 7px; }
+  .s-card .val { font-family: 'Bebas Neue'; font-size: 1.8rem; color: var(--gold); line-height: 1; }
+  .s-card .lbl { font-size: 0.68rem; color: rgba(255,248,237,0.35); text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+
+  .sec-h { font-family: 'Bebas Neue'; font-size: 1.5rem; color: var(--cream); margin-bottom: 12px; letter-spacing: 1px; }
+
+  .prog-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .prog-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .prog-top h3 { font-size: 0.95rem; font-weight: 700; }
+  .prog-pct { font-family: 'Bebas Neue'; font-size: 1.7rem; color: var(--saffron); }
+  .prog-bg { background: rgba(255,248,237,0.05); border-radius: 10px; height: 9px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--saffron), var(--gold)); border-radius: 10px; width: 0%; transition: width 1.2s ease; }
+  .prog-note { font-size: 0.74rem; color: rgba(255,248,237,0.3); margin-top: 9px; }
+
+  .mods-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 20px; }
+  .m-row {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  }
+  .m-row:hover { border-color: var(--saffron); background: rgba(255,107,0,0.04); }
+  .m-row.done { border-color: rgba(0,200,150,0.25); }
+  .m-row.current { border-color: rgba(255,107,0,0.4); background: rgba(255,107,0,0.06); }
+  .m-row.locked { opacity: 0.38; cursor: not-allowed; }
+  .m-num { font-family: 'Bebas Neue'; font-size: 1.4rem; color: var(--gold); min-width: 32px; line-height: 1; }
+  .m-info { flex: 1; }
+  .m-name { font-size: 0.87rem; font-weight: 600; }
+  .m-meta { font-size: 0.72rem; color: rgba(255,248,237,0.35); margin-top: 2px; }
+  .m-icon { font-size: 1.1rem; }
+
+  .pay-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+  .pay-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(255,248,237,0.04); font-size: 0.87rem; }
+  .pay-row:last-child { border-bottom: none; }
+  .pay-row .lbl { color: rgba(255,248,237,0.4); }
+  .pay-row .val { font-weight: 700; }
+  .paid-badge { color: var(--green); }
+
+  .cert-card-dash {
+    background: linear-gradient(135deg, rgba(255,210,0,0.07), rgba(255,107,0,0.07));
+    border: 1px solid rgba(255,210,0,0.18);
+    border-radius: 14px; padding: 26px 22px;
+    text-align: center; margin-bottom: 20px;
+  }
+  .cert-card-dash .ci { font-size: 2.8rem; margin-bottom: 10px; }
+  .cert-card-dash h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 7px; }
+  .cert-card-dash p { font-size: 0.78rem; color: rgba(255,248,237,0.4); margin-bottom: 18px; line-height: 1.6; }
+  .btn-cert-dl { display: inline-block; background: var(--gold); color: #0A0A0F; padding: 11px 28px; border-radius: 7px; font-weight: 700; font-size: 0.87rem; cursor: not-allowed; border: none; font-family: 'Noto Sans Devanagari', sans-serif; opacity: 0.38; }
+  .cert-lock-note { font-size: 0.7rem; color: rgba(255,248,237,0.25); margin-top: 9px; }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--card); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding: 8px 0 14px; z-index: 200;
+  }
+  .bn-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; opacity: 0.35; transition: opacity 0.2s; padding: 0 12px; }
+  .bn-item.active { opacity: 1; }
+  .bn-item .bi { font-size: 1.3rem; }
+  .bn-item .bl { font-size: 0.6rem; color: var(--cream); letter-spacing: 0.5px; }
+  .bn-item.active .bl { color: var(--saffron); }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- =============================================
+     PAGE 1: LANDING PAGE
+============================================= -->
+<div id="landing-page" class="page active">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">KALYUG GUIDANCE</div>
+    <button class="btn-primary nav-btn" onclick="showPage('login-page')" style="padding:10px 20px; font-size:0.85rem;">Login करें</button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="badge">📘 7 Days Program • Village Students के लिए</div>
+    <h1 class="hero-title">Kalyug<span>Guidance</span></h1>
+    <p class="hero-subtitle">गाँव के बच्चों के लिए पहला Real Skill Course — जो Confusion खत्म करे और Direction दे।</p>
+    <div class="price-hero">
+      <div class="old">₹999</div>
+      <div class="new">₹100</div>
+      <div class="lbl">Rural Student Special Price</div>
+    </div>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="showPage('login-page')">अभी Enroll करें →</button>
+      <a href="#modules" class="btn-ghost">Course देखें</a>
+    </div>
+  </section>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="sbar"><div class="sbar-num">20</div><div class="sbar-lbl">Deep Modules</div></div>
+    <div class="sbar"><div class="sbar-num">7</div><div class="sbar-lbl">Days Program</div></div>
+    <div class="sbar"><div class="sbar-num">15+</div><div class="sbar-lbl">Video Hours</div></div>
+    <div class="sbar"><div class="sbar-num">1080p</div><div class="sbar-lbl">Full HD</div></div>
+  </div>
+
+  <!-- For Whom -->
+  <section class="for-whom">
+    <div class="container">
+      <p class="sec-tag reveal">यह Course किसके लिए है?</p>
+      <h2 class="sec-title reveal">तुम्हारे <span style="color:var(--saffron)">जैसे Students</span> के लिए</h2>
+      <div class="cards-grid">
+        <div class="card reveal"><div class="card-icon">🏡</div><h3>गाँव / छोटे कस्बे</h3><p>जहाँ Resources कम हैं पर सपने बड़े हैं।</p></div>
+        <div class="card reveal"><div class="card-icon">😕</div><h3>10वीं, 12वीं के बाद Confused</h3><p>Next step क्या हो — यह समझना है।</p></div>
+        <div class="card reveal"><div class="card-icon">📱</div><h3>Mobile से सीखना</h3><p>Laptop नहीं? कोई बात नहीं — Mobile काफी है।</p></div>
+        <div class="card reveal"><div class="card-icon">💸</div><h3>Skill से Earn करना</h3><p>Degree का इंतज़ार नहीं — अभी से शुरुआत।</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modules -->
+  <section class="modules-section" id="modules">
+    <div class="container">
+      <p class="sec-tag reveal">Course Content</p>
+      <h2 class="sec-title reveal">20 <span style="color:var(--gold)">Power Modules</span></h2>
+      <div class="modules-list">
+        <div class="mod-item reveal"><span class="mod-num">01</span><span class="mod-txt">Skill vs Degree — क्या ज़्यादा ज़रूरी?</span></div>
+        <div class="mod-item reveal"><span class="mod-num">02</span><span class="mod-txt">Goal Setting — सही तरीके से</span></div>
+        <div class="mod-item reveal"><span class="mod-num">03</span><span class="mod-txt">Future Career Map बनाना</span></div>
+        <div class="mod-item reveal"><span class="mod-num">04</span><span class="mod-txt">ChatGPT & AI Tools का Use</span></div>
+        <div class="mod-item reveal"><span class="mod-num">05</span><span class="mod-txt">Branding & Market समझना</span></div>
+        <div class="mod-item reveal"><span class="mod-num">06</span><span class="mod-txt">Earning Models — Online & Offline</span></div>
+        <div class="mod-item reveal"><span class="mod-num">07</span><span class="mod-txt">Time Management Mastery</span></div>
+        <div class="mod-item reveal"><span class="mod-num">08</span><span class="mod-txt">Resume + Interview Preparation</span></div>
+        <div class="mod-item reveal"><span class="mod-num">09</span><span class="mod-txt">Startup Mindset</span></div>
+        <div class="mod-item reveal"><span class="mod-num">10</span><span class="mod-txt">Internet से Earn करने के तरीके</span></div>
+        <div class="mod-item reveal"><span class="mod-num">11</span><span class="mod-txt">Digital Branding & Profile Building</span></div>
+        <div class="mod-item reveal"><span class="mod-num">12</span><span class="mod-txt">Future Jobs कैसे आ रही हैं</span></div>
+        <div class="mod-item reveal"><span class="mod-num">13</span><span class="mod-txt">कौन सी Skills सबसे ज़रूरी हैं</span></div>
+        <div class="mod-item reveal"><span class="mod-num">14</span><span class="mod-txt">AI Tools से काम आसान करना</span></div>
+        <div class="mod-item reveal"><span class="mod-num">15</span><span class="mod-txt">खुद को Upgrade करने का तरीका</span></div>
+        <div class="mod-item reveal"><span class="mod-num">16–20</span><span class="mod-txt">10+ Premium Bonus Topics</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Different -->
+  <section class="why-section">
+    <div class="container">
+      <p class="sec-tag reveal">Why Different?</p>
+      <h2 class="sec-title reveal">यह Course <span style="color:var(--saffron)">अलग क्यों है?</span></h2>
+      <div class="why-grid">
+        <div class="why-item reveal"><h3>🇮🇳 First Rural Course</h3><p>Village Students को सोचकर बनाया गया।</p></div>
+        <div class="why-item reveal"><h3>📖 Hindi Simple Notes</h3><p>3D Notes, Real-World examples — सबको समझ आए।</p></div>
+        <div class="why-item reveal"><h3>🚫 No Motivation Drama</h3><p>Pure Skill + Knowledge — झूठी motivation नहीं।</p></div>
+        <div class="why-item reveal"><h3>✅ Practical + Activity</h3><p>हर module में Task — सिर्फ सुनना नहीं, करना है।</p></div>
+        <div class="why-item reveal"><h3>🏫 Govt College Model</h3><p>Government Colleges में implement हो सकता है।</p></div>
+        <div class="why-item reveal"><h3>🎯 7 दिन में Direction</h3><p>Plan + Skill + Direction — तीनों मिलेंगे।</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Platform Features -->
+  <section class="features-section">
+    <div class="container">
+      <p class="sec-tag reveal">Platform</p>
+      <h2 class="sec-title reveal">Smart <span style="color:var(--gold)">Student Dashboard</span></h2>
+      <div class="feat-grid">
+        <div class="feat-box reveal"><div class="icon">🔐</div><h3>Login System</h3><p>Mobile OTP से secure login</p></div>
+        <div class="feat-box reveal"><div class="icon">📊</div><h3>Dashboard</h3><p>Progress track करो</p></div>
+        <div class="feat-box reveal"><div class="icon">🎥</div><h3>Video Modules</h3><p>Step-by-step unlock</p></div>
+        <div class="feat-box reveal"><div class="icon">📜</div><h3>Certificate</h3><p>Digital Verified Certificate</p></div>
+        <div class="feat-box reveal"><div class="icon">💳</div><h3>Payment</h3><p>Instant access</p></div>
+        <div class="feat-box reveal"><div class="icon">🕐</div><h3>24×7 Support</h3><p>कभी भी मदद</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <p class="sec-tag reveal">Pricing</p>
+      <h2 class="sec-title reveal">सिर्फ ₹100 में <span style="color:var(--gold)">पूरा Future</span></h2>
+      <div class="price-box reveal">
+        <div class="old-p">Normal Price: ₹999</div>
+        <div class="new-p">₹100</div>
+        <div class="note">🎓 Rural Student Special Price</div>
+      </div>
+      <p class="disc-note reveal">BPL / दिव्यांग Students के लिए Extra Discount उपलब्ध है</p>
+      <br><br>
+      <button class="btn-primary reveal" onclick="showPage('login-page')" style="font-size:1.1rem; padding:16px 46px;">अभी Join करें — सीट Limited है 🔥</button>
+    </div>
+  </section>
+
+  <!-- Certificate -->
+  <section class="cert-section">
+    <div class="container">
+      <p class="sec-tag">Certificate</p>
+      <h2 class="sec-title">Digital <span style="color:var(--saffron)">Verified Certificate</span></h2>
+      <p>Course complete करने पर Verified Digital Certificate मिलेगा — Resume, College Portfolio, या LinkedIn पर लगाओ।</p>
+      <button class="btn-primary" onclick="showPage('login-page')">Course Start करें →</button>
+    </div>
+  </section>
+
+  <footer>© 2026 Kalyug Guidance. Village Students के लिए — दिल से बनाया गया। 🇮🇳</footer>
+
+</div><!-- end landing -->
+
+
+<!-- =============================================
+     PAGE 2: LOGIN PAGE
+============================================= -->
+<div id="login-page" class="page">
+  <button class="login-back" onclick="showPage('landing-page')">← वापस जाएं</button>
+
+  <div class="login-box fade-in">
+    <div class="login-logo">
+      <div class="brand">KALYUG GUIDANCE</div>
+      <div class="sub">Student Portal</div>
+    </div>
+
+    <!-- Step 1: Phone -->
+    <div id="step-phone">
+      <div class="login-title">Login करें 📱</div>
+      <div class="login-sub">अपना Mobile Number डालें — OTP आएगा</div>
+      <div class="form-group">
+        <label class="form-label">Mobile Number</label>
+        <div class="phone-wrap">
+          <div class="cc">+91</div>
+          <input type="tel" id="phone-input" placeholder="9876543210" maxlength="10">
+        </div>
+      </div>
+      <button class="btn-full" onclick="sendOTP()">OTP भेजें →</button>
+      <div class="otp-hint">Demo mode — कोई भी 10 digit number डालें</div>
+    </div>
+
+    <!-- Step 2: OTP -->
+    <div id="step-otp" class="hidden">
+      <div class="login-title">OTP Verify करें 🔐</div>
+      <div class="login-sub" id="otp-text">आपके number पर OTP भेजा गया</div>
+      <div class="form-group" style="margin-top:22px">
+        <label class="form-label">6-Digit OTP</label>
+        <div class="otp-inputs">
+          <input type="text" maxlength="1" id="o1" oninput="om(this,'o2')">
+          <input type="text" maxlength="1" id="o2" oninput="om(this,'o3')">
+          <input type="text" maxlength="1" id="o3" oninput="om(this,'o4')">
+          <input type="text" maxlength="1" id="o4" oninput="om(this,'o5')">
+          <input type="text" maxlength="1" id="o5" oninput="om(this,'o6')">
+          <input type="text" maxlength="1" id="o6" oninput="om(this,null)">
+        </div>
+      </div>
+      <button class="btn-full" onclick="verifyOTP()">Verify & Login ✓</button>
+      <button class="btn-link" onclick="goBack()">← Number बदलें</button>
+      <div class="otp-hint">OTP नहीं आया? <span onclick="toast('OTP फिर भेजा गया!')">Resend करें</span></div>
+    </div>
+  </div>
+</div><!-- end login -->
+
+
+<!-- =============================================
+     PAGE 3: DASHBOARD
+============================================= -->
+<div id="dashboard-page" class="page">
+
+  <nav class="topnav">
+    <div class="brand">KG</div>
+    <div class="nav-right">
+      <div class="avatar" id="dash-avatar">S</div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dash-main">
+
+    <!-- Welcome -->
+    <div class="welcome-banner fade-in">
+      <div class="wb-text">
+        <h2>नमस्ते, <span id="student-name">Student</span>! 👋</h2>
+        <p>तुम्हारा Course चल रहा है — आगे बढ़ते रहो!</p>
+      </div>
+      <div class="wb-badge">🔥 Active Student</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row fade-in">
+      <div class="s-card"><div class="icon">📚</div><div class="val">7</div><div class="lbl">Modules Done</div></div>
+      <div class="s-card"><div class="icon">⏱️</div><div class="val">4.5</div><div class="lbl">Hours Watched</div></div>
+      <div class="s-card"><div class="icon">🏆</div><div class="val">35%</div><div class="lbl">Completed</div></div>
+      <div class="s-card"><div class="icon">📅</div><div class="val">3</div><div class="lbl">Days Left</div></div>
+    </div>
+
+    <!-- Progress -->
+    <div class="prog-card fade-in">
+      <div class="prog-top">
+        <h3>📈 Course Progress</h3>
+        <span class="prog-pct">35%</span>
+      </div>
+      <div class="prog-bg"><div class="prog-fill" id="prog-fill"></div></div>
+      <p class="prog-note">7 of 20 Modules complete • 13 remaining • Keep going! 💪</p>
+    </div>
+
+    <!-- Video Modules -->
+    <div class="sec-h">🎥 Video Modules</div>
+    <div class="mods-list fade-in">
+      <div class="m-row done"><span class="m-num">01</span><div class="m-info"><div class="m-name">Skill vs Degree</div><div class="m-meta">28 min • Completed</div></div><span class="m-icon">✅</span></div>
+      <div class="m-row done"><span class="m-num">02</span><div class="m-info"><div class="m-name">Goal Setting</div><div class="m-meta">32 min • Completed</div></div><span class="m-icon">✅</span></div>
+      <div class="m-row done"><span class="m-num">03</span><div class="m-info"><div class="m-name">Future Career Map</div><div class="m-meta">25 min • Completed</div></div><span class="m-icon">✅</span></div>
+      <div class="m-row current"><span class="m-num">08</span><div class="m-info"><div class="m-name">ChatGPT & AI Tools</div><div class="m-meta" style="color:var(--saffron)">30 min • Continue →</div></div><span class="m-icon">▶️</span></div>
+      <div class="m-row locked"><span class="m-num">09</span><div class="m-info"><div class="m-name">Earning Models</div><div class="m-meta">27 min • Locked</div></div><span class="m-icon">🔒</span></div>
+      <div class="m-row locked"><span class="m-num">10</span><div class="m-info"><div class="m-name">Startup Mindset</div><div class="m-meta">35 min • Locked</div></div><span class="m-icon">🔒</span></div>
+      <div class="m-row locked"><span class="m-num">11</span><div class="m-info"><div class="m-name">Resume + Interview</div><div class="m-meta">29 min • Locked</div></div><span class="m-icon">🔒</span></div>
+    </div>
+
+    <!-- Payment -->
+    <div class="sec-h">💳 Payment Status</div>
+    <div class="pay-card fade-in">
+      <div class="pay-row"><span class="lbl">Course</span><span class="val">Kalyug Guidance – 7 Days</span></div>
+      <div class="pay-row"><span class="lbl">Amount</span><span class="val paid-badge">₹100 ✓ Paid</span></div>
+      <div class="pay-row"><span class="lbl">Method</span><span class="val">UPI</span></div>
+      <div class="pay-row"><span class="lbl">Date</span><span class="val">21 Feb 2026</span></div>
+      <div class="pay-row"><span class="lbl">Status</span><span class="val paid-badge">✅ Active</span></div>
+      <div class="pay-row"><span class="lbl">Receipt</span><span class="val" style="font-family:'DM Mono';font-size:0.78rem;color:rgba(255,248,237,0.35)">KG-2026-00847</span></div>
+    </div>
+
+    <!-- Certificate -->
+    <div class="sec-h">🏅 Certificate</div>
+    <div class="cert-card-dash fade-in">
+      <div class="ci">📜</div>
+      <h3>Digital Verified Certificate</h3>
+      <p>Course पूरा करने के बाद Verified Certificate मिलेगा — Resume, LinkedIn, College Portfolio में लगाओ।</p>
+      <button class="btn-cert-dl" disabled>Download Certificate</button>
+      <div class="cert-lock-note">🔒 100% complete होने पर unlock होगा (अभी 35% हुआ है)</div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="bn-item active"><div class="bi">🏠</div><div class="bl">Home</div></div>
+    <div class="bn-item"><div class="bi">🎥</div><div class="bl">Videos</div></div>
+    <div class="bn-item"><div class="bi">💳</div><div class="bl">Payment</div></div>
+    <div class="bn-item"><div class="bi">📜</div><div class="bl">Certificate</div></div>
+    <div class="bn-item"><div class="bi">👤</div><div class="bl">Profile</div></div>
+  </div>
+
+</div><!-- end dashboard -->
+
+<script>
+  // ---- PAGE NAVIGATION ----
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+    if (id === 'dashboard-page') {
+      setTimeout(() => { document.getElementById('prog-fill').style.width = '35%'; }, 400);
+      // Re-trigger scroll reveals for dashboard
+      triggerReveals();
+    }
+    if (id === 'landing-page') triggerReveals();
+  }
+
+  // ---- LOGIN LOGIC ----
+  let userPhone = '';
+
+  function sendOTP() {
+    const p = document.getElementById('phone-input').value.trim();
+    if (p.length !== 10 || isNaN(p)) { alert('कृपया सही 10 digit Mobile Number डालें!'); return; }
+    userPhone = p;
+    document.getElementById('otp-text').textContent = `+91 ${p} पर OTP भेजा गया है`;
+    document.getElementById('step-phone').classList.add('hidden');
+    document.getElementById('step-otp').classList.remove('hidden');
+    document.getElementById('o1').focus();
+  }
+
+  function om(el, nextId) {
+    if (el.value.length === 1 && nextId) document.getElementById(nextId).focus();
+  }
+
+  function verifyOTP() {
+    const otp = ['o1','o2','o3','o4','o5','o6'].map(id => document.getElementById(id).value).join('');
+    if (otp.length < 6) { alert('कृपया 6 digit OTP डालें!'); return; }
+    const name = 'Student ' + userPhone.slice(-4);
+    document.getElementById('student-name').textContent = name;
+    document.getElementById('dash-avatar').textContent = name[0].toUpperCase();
+    showPage('dashboard-page');
+    toast('✓ Login हो गया! Welcome ' + name);
+  }
+
+  function goBack() {
+    document.getElementById('step-otp').classList.add('hidden');
+    document.getElementById('step-phone').classList.remove('hidden');
+    ['o1','o2','o3','o4','o5','o6'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  function logout() {
+    document.getElementById('phone-input').value = '';
+    ['o1','o2','o3','o4','o5','o6'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('step-otp').classList.add('hidden');
+    document.getElementById('step-phone').classList.remove('hidden');
+    userPhone = '';
+    document.getElementById('prog-fill').style.width = '0%';
+    showPage('landing-page');
+    toast('Logout हो गया!');
+  }
+
+  // ---- TOAST ----
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ---- SCROLL REVEAL ----
+  function triggerReveals() {
+    const reveals = document.querySelectorAll('.page.active .reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 60);
+      });
+    }, { threshold: 0.08 });
+    reveals.forEach(el => { el.classList.remove('visible'); obs.observe(el); });
+  }
+
+  // ---- SMOOTH SCROLL ----
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // ---- BOTTOM NAV ----
+  document.querySelectorAll('.bn-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.bn-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // Init reveals
+  triggerReveals();
+</script>
+</body>
+</html>
